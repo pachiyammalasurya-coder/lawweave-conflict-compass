@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkspaceRouteImport } from './routes/_workspace'
+import { Route as WorkspaceAgentsRouteImport } from './routes/_workspace/agents'
+import { Route as WorkspaceAnalyzeRouteImport } from './routes/_workspace/analyze'
+import { Route as WorkspaceConflictsRouteImport } from './routes/_workspace/conflicts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/_workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceAgentsRoute = WorkspaceAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceAnalyzeRoute = WorkspaceAnalyzeRouteImport.update({
+  id: '/analyze',
+  path: '/analyze',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceConflictsRoute = WorkspaceConflictsRouteImport.update({
+  id: '/conflicts',
+  path: '/conflicts',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agents': typeof WorkspaceAgentsRoute
+  '/analyze': typeof WorkspaceAnalyzeRoute
+  '/conflicts': typeof WorkspaceConflictsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agents': typeof WorkspaceAgentsRoute
+  '/analyze': typeof WorkspaceAnalyzeRoute
+  '/conflicts': typeof WorkspaceConflictsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_workspace': typeof WorkspaceRouteWithChildren
+  '/_workspace/agents': typeof WorkspaceAgentsRoute
+  '/_workspace/analyze': typeof WorkspaceAnalyzeRoute
+  '/_workspace/conflicts': typeof WorkspaceConflictsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/agents' | '/analyze' | '/conflicts'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/agents' | '/analyze' | '/conflicts'
+  id:
+    | '__root__'
+    | '/'
+    | '/_workspace'
+    | '/_workspace/agents'
+    | '/_workspace/analyze'
+    | '/_workspace/conflicts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  WorkspaceRoute: typeof WorkspaceRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_workspace': {
+      id: '/_workspace'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_workspace/agents': {
+      id: '/_workspace/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof WorkspaceAgentsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/analyze': {
+      id: '/_workspace/analyze'
+      path: '/analyze'
+      fullPath: '/analyze'
+      preLoaderRoute: typeof WorkspaceAnalyzeRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/conflicts': {
+      id: '/_workspace/conflicts'
+      path: '/conflicts'
+      fullPath: '/conflicts'
+      preLoaderRoute: typeof WorkspaceConflictsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
   }
 }
 
+interface WorkspaceRouteChildren {
+  WorkspaceAgentsRoute: typeof WorkspaceAgentsRoute
+  WorkspaceAnalyzeRoute: typeof WorkspaceAnalyzeRoute
+  WorkspaceConflictsRoute: typeof WorkspaceConflictsRoute
+}
+
+const WorkspaceRouteChildren: WorkspaceRouteChildren = {
+  WorkspaceAgentsRoute: WorkspaceAgentsRoute,
+  WorkspaceAnalyzeRoute: WorkspaceAnalyzeRoute,
+  WorkspaceConflictsRoute: WorkspaceConflictsRoute,
+}
+
+const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
+  WorkspaceRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  WorkspaceRoute: WorkspaceRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
